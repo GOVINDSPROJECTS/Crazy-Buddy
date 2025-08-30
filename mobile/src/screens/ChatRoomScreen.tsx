@@ -6,6 +6,9 @@ import { onDmRecv, offDmRecv, sendDmSocket } from '../realtime/socket';
 import type { Message, User } from '../types';
 import { getUserById } from '../api/usersById';
 import { getIdentity, encryptFor, decryptFrom } from '../crypto/e2ee';
+import * as ImagePicker from 'react-native-image-picker';
+import { api } from '../api/client';
+import EncryptedImage from '../components/EncryptedImage';
 
 export default function ChatRoomScreen({ route }: any) {
   const peer: User = route.params.peer;
