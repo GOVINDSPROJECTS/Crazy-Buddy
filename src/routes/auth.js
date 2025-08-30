@@ -5,6 +5,7 @@ const { RefreshToken } = require('../models/RefreshToken');
 const { signToken, signRefreshToken, verifyRefreshToken, hashToken, randomId } = require('../utils/jwt');
 const { isDbConnected } = require('../db/connect');
 const { authRequired } = require('../middleware/auth');
+const { authLimiter, loginLimiter } = require('../middleware/ratelimit');
 
 const router = express.Router();
 
@@ -29,7 +30,7 @@ async function issueTokens(user, meta = {}) {
   return { accessToken, refreshToken };
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   if (!isDbConnected()) return res.status(503).json({ error: 'database_unavailable' });
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', details: parsed.error.flatten() });
@@ -41,7 +42,7 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ token: accessToken, refreshToken, user: { id: user._id, email: user.email, name: user.name, role: user.role } });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   if (!isDbConnected()) return res.status(503).json({ error: 'database_unavailable' });
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input', details: parsed.error.flatten() });
