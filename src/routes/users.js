@@ -12,4 +12,10 @@ router.get('/search', authRequired, async (req, res) => {
   res.json({ items });
 });
 
+router.get('/:id', authRequired, async (req, res) => {
+  const user = await User.findById(req.params.id).select('_id username name email avatarUrl publicKey');
+  if (!user) return res.status(404).json({ error: 'not_found' });
+  res.json({ user });
+});
+
 module.exports = router;
