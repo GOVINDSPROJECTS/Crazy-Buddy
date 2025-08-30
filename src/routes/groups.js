@@ -11,7 +11,7 @@ router.get('/', authRequired, async (req, res) => {
 });
 
 router.post('/', authRequired, async (req, res) => {
-  const schema = z.object({ name: z.string().min(1), members: z.array(z.string()).min(1), keyEnvelopes: z.array(z.object({ user: z.string(), encKey: z.string().min(10) })) });
+  const schema = z.object({ name: z.string().min(1), members: z.array(z.string()).min(1), keyEnvelopes: z.array(z.object({ user: z.string(), encKey: z.string().min(10), encKeyNonce: z.string().min(10) })) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
   const group = await Group.create({ name: parsed.data.name, creator: req.user.id, members: [req.user.id, ...parsed.data.members], keyEnvelopes: parsed.data.keyEnvelopes });
