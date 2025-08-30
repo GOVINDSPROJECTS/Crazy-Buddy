@@ -9,6 +9,7 @@ const messageSchema = new mongoose.Schema(
     ciphertext: { type: String, required: true },
     nonce: { type: String, required: true },
     mediaUrl: { type: String },
+    mediaNonce: { type: String },
     meta: { type: Object, default: {} }
   },
   { timestamps: true }
