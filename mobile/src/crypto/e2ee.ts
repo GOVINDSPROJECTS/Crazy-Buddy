@@ -37,3 +37,25 @@ export function decryptFrom(peerPubB64: string, mySecB64: string, ciphertextB64:
   if (!msg) return null;
   return new TextDecoder().decode(msg);
 }
+
+export function generateGroupKeyB64() {
+  const key = nacl.randomBytes(32);
+  return toB64(key);
+}
+
+export function encSymB64(keyB64: string, plaintextB64: string) {
+  const key = fromB64(keyB64);
+  const nonce = nacl.randomBytes(24);
+  const msg = fromB64(plaintextB64);
+  const ct = nacl.secretbox(msg, nonce, key);
+  return { ciphertext: toB64(ct), nonce: toB64(nonce) };
+}
+
+export function decSymB64(keyB64: string, ciphertextB64: string, nonceB64: string) {
+  const key = fromB64(keyB64);
+  const nonce = fromB64(nonceB64);
+  const ct = fromB64(ciphertextB64);
+  const msg = nacl.secretbox.open(ct, nonce, key);
+  if (!msg) return null;
+  return toB64(msg);
+}
