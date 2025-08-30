@@ -32,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/password', require('./routes/password'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/groups', require('./routes/groups'));
+app.use('/api/users', require('./routes/users'));
 app.use('/api/media', require('./routes/media'));
 app.use('/api/messages', require('./routes/messages'));
 app.use('/api/selftest', selftestRoutes);
