@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { register, login } from './api/auth';
 import { setToken, getToken, clearToken } from './storage/token';
 import { SafeAreaView, Text, TextInput, View, Pressable, StyleSheet, Alert } from 'react-native';
+import ChatsListScreen from './screens/ChatsListScreen';
+import ChatRoomScreen from './screens/ChatRoomScreen';
+import ProfileScreen from './screens/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
+const Tabs = createBottomTabNavigator();
 
 function Field(props: any) { return <TextInput placeholderTextColor="#889" {...props} style={[styles.input, props.style]} />; }
 function Btn({ title, onPress, variant = 'primary' }: { title: string; onPress: () => void; variant?: 'primary'|'ghost' }) {
@@ -26,7 +31,7 @@ function LoginScreen({ navigation }: any) {
       setLoading(true);
       const res = await login({ email, password });
       await setToken(res.token);
-      navigation.replace('Home', { user: res.user });
+      navigation.replace('Main');
     } catch (e: any) {
       Alert.alert('Login failed', e?.response?.data?.error || 'Unknown error');
     } finally { setLoading(false); }
@@ -54,7 +59,7 @@ function RegisterScreen({ navigation }: any) {
       setLoading(true);
       const res = await register({ name, email, password });
       await setToken(res.token);
-      navigation.replace('Home', { user: res.user });
+      navigation.replace('Main');
     } catch (e: any) {
       Alert.alert('Register failed', e?.response?.data?.error || 'Unknown error');
     } finally { setLoading(false); }
@@ -71,28 +76,29 @@ function RegisterScreen({ navigation }: any) {
   );
 }
 
-function HomeScreen({ route, navigation }: any) {
-  const [user, setUser] = useState(route.params?.user);
-  useEffect(() => { (async () => {
-    const t = await getToken(); if (!t) navigation.replace('Login');
-  })(); }, [navigation]);
+function TabsRoot() {
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Welcome{user?.name ? `, ${user.name}` : ''}</Text>
-      <Btn title="Sign out" onPress={async () => { await clearToken(); navigation.replace('Login'); }} />
-    </SafeAreaView>
+    <Tabs.Navigator screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: '#0b1020', borderTopColor: 'rgba(255,255,255,0.06)' }, tabBarActiveTintColor: '#e6e9f2' }}>
+      <Tabs.Screen name="Chats" component={ChatsListScreen} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} />
+    </Tabs.Navigator>
   );
 }
 
 export default function App() {
-  const [initial, setInitial] = useState<'Login' | 'Home'>('Login');
-  useEffect(() => { (async () => { setInitial((await getToken()) ? 'Home' : 'Login'); })(); }, []);
+  const [initial, setInitial] = useState<'Auth' | 'Main'>('Auth');
+  useEffect(() => { (async () => { setInitial((await getToken()) ? 'Main' : 'Auth'); })(); }, []);
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName={initial} screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {initial === 'Auth' ? (
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        ) : null}
+        <Stack.Screen name="Main" component={TabsRoot} />
+        <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ headerShown: true, headerStyle: { backgroundColor: '#0b1020' }, headerTintColor: '#e6e9f2', title: 'Chat' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
