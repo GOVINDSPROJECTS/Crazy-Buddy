@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const helmet = require('helmet');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
+const selftestRoutes = require('./routes/selftest');
 const { isDbConnected } = require('./db/connect');
 
 const app = express();
