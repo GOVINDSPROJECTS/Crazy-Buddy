@@ -30,13 +30,20 @@ function createSocket(server) {
     socket.join(`u:${userId}`);
 
     socket.on('dm:send', async (payload) => {
-      const { toUserId, ciphertext, nonce, contentType = 'text', mediaUrl } = payload || {};
+      const { toUserId, ciphertext, nonce, contentType = 'text', mediaUrl, mediaNonce } = payload || {};
       if (!toUserId || !ciphertext || !nonce) return;
       const chatId = dmConversationId(userId, toUserId);
-      const msg = await Message.create({ chatType: 'dm', chatId, sender: userId, contentType, ciphertext, nonce, mediaUrl });
-      io.to(`u:${toUserId}`).emit('dm:recv', { id: msg._id, chatId, from: userId, ciphertext, nonce, contentType, mediaUrl, createdAt: msg.createdAt });
+      const msg = await Message.create({ chatType: 'dm', chatId, sender: userId, contentType, ciphertext, nonce, mediaUrl, mediaNonce });
+      io.to(`u:${toUserId}`).emit('dm:recv', { id: msg._id, chatId, from: userId, ciphertext, nonce, contentType, mediaUrl, mediaNonce, createdAt: msg.createdAt });
       io.to(`u:${userId}`).emit('dm:sent', { id: msg._id, chatId, to: toUserId, createdAt: msg.createdAt });
       try { const { notifyUser } = require('../utils/push'); notifyUser(toUserId, { title: 'New message', body: 'You have a new message' }, { chatId, from: String(userId) }); } catch (e) {}
+    });
+
+    socket.on('group:send', async (payload) => {
+      const { groupId, ciphertext, nonce, contentType = 'text', mediaUrl, mediaNonce } = payload || {};
+      if (!groupId || !ciphertext || !nonce) return;
+      const msg = await Message.create({ chatType: 'group', chatId: String(groupId), sender: userId, contentType, ciphertext, nonce, mediaUrl, mediaNonce });
+      io.to(`g:${groupId}`).emit('group:recv', { id: msg._id, groupId, from: userId, ciphertext, nonce, contentType, mediaUrl, mediaNonce, createdAt: msg.createdAt });
     });
   });
 
