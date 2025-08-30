@@ -22,6 +22,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/password', require('./routes/password'));
 app.use('/api/selftest', selftestRoutes);
 
 app.get('*', (_req, res) => {

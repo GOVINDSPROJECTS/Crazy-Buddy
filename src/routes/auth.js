@@ -1,8 +1,10 @@
 const express = require('express');
 const { z } = require('zod');
 const { User } = require('../models/User');
-const { signToken } = require('../utils/jwt');
+const { RefreshToken } = require('../models/RefreshToken');
+const { signToken, signRefreshToken, verifyRefreshToken, hashToken, randomId } = require('../utils/jwt');
 const { isDbConnected } = require('../db/connect');
+const { authRequired } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -17,6 +19,16 @@ const loginSchema = z.object({
   password: z.string().min(8).max(128)
 });
 
+async function issueTokens(user, meta = {}) {
+  const accessToken = signToken({ sub: user._id.toString(), email: user.email, role: user.role }, '15m');
+  const family = randomId(16);
+  const refreshToken = signRefreshToken({ sub: user._id.toString(), fam: family }, '30d');
+  const rtHash = hashToken(refreshToken);
+  const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
+  await RefreshToken.create({ user: user._id, tokenHash: rtHash, family, expiresAt, userAgent: meta.ua, ip: meta.ip });
+  return { accessToken, refreshToken };
+}
+
 router.post('/register', async (req, res) => {
   if (!isDbConnected()) return res.status(503).json({ error: 'database_unavailable' });
   const parsed = registerSchema.safeParse(req.body);
@@ -25,8 +37,8 @@ router.post('/register', async (req, res) => {
   const existing = await User.findOne({ email });
   if (existing) return res.status(409).json({ error: 'email_in_use' });
   const user = await User.createWithPassword({ email, name, password });
-  const token = signToken({ sub: user._id.toString(), email: user.email });
-  res.status(201).json({ token, user: { id: user._id, email: user.email, name: user.name } });
+  const { accessToken, refreshToken } = await issueTokens(user, { ua: req.headers['user-agent'], ip: req.ip });
+  res.status(201).json({ token: accessToken, refreshToken, user: { id: user._id, email: user.email, name: user.name, role: user.role } });
 });
 
 router.post('/login', async (req, res) => {
@@ -38,8 +50,39 @@ router.post('/login', async (req, res) => {
   if (!user) return res.status(401).json({ error: 'invalid_credentials' });
   const ok = await user.checkPassword(password);
   if (!ok) return res.status(401).json({ error: 'invalid_credentials' });
-  const token = signToken({ sub: user._id.toString(), email: user.email });
-  res.json({ token, user: { id: user._id, email: user.email, name: user.name } });
+  const { accessToken, refreshToken } = await issueTokens(user, { ua: req.headers['user-agent'], ip: req.ip });
+  res.json({ token: accessToken, refreshToken, user: { id: user._id, email: user.email, name: user.name, role: user.role } });
+});
+
+router.post('/token/refresh', async (req, res) => {
+  const body = z.object({ refreshToken: z.string().min(20) }).safeParse(req.body);
+  if (!body.success) return res.status(400).json({ error: 'invalid_input' });
+  let payload;
+  try { payload = verifyRefreshToken(body.data.refreshToken); } catch { return res.status(401).json({ error: 'invalid_refresh' }); }
+  const rtHash = hashToken(body.data.refreshToken);
+  const rec = await RefreshToken.findOne({ tokenHash: rtHash });
+  if (!rec || rec.revokedAt || rec.expiresAt < new Date()) return res.status(401).json({ error: 'refresh_revoked' });
+  const user = await User.findById(rec.user);
+  if (!user) return res.status(401).json({ error: 'invalid_user' });
+  rec.revokedAt = new Date();
+  await rec.save();
+  const accessToken = signToken({ sub: user._id.toString(), email: user.email, role: user.role }, '15m');
+  const newRefresh = signRefreshToken({ sub: user._id.toString(), fam: rec.family }, '30d');
+  await RefreshToken.create({ user: user._id, tokenHash: hashToken(newRefresh), family: rec.family, expiresAt: new Date(Date.now() + 1000*60*60*24*30) });
+  res.json({ token: accessToken, refreshToken: newRefresh });
+});
+
+router.post('/logout', async (req, res) => {
+  const body = z.object({ refreshToken: z.string().min(20) }).safeParse(req.body);
+  if (!body.success) return res.status(400).json({ error: 'invalid_input' });
+  const rtHash = hashToken(body.data.refreshToken);
+  await RefreshToken.updateOne({ tokenHash: rtHash }, { $set: { revokedAt: new Date() } });
+  res.json({ ok: true });
+});
+
+router.get('/me', authRequired, async (req, res) => {
+  const user = await User.findById(req.user.id).select('_id email name role createdAt updatedAt');
+  res.json({ user });
 });
 
 module.exports = router;
