@@ -38,6 +38,8 @@ export default function ProfileScreen() {
       <TextInput style={styles.input} placeholder="Username" placeholderTextColor="#889" value={username} onChangeText={setUsername} />
       <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#889" value={name} onChangeText={setName} />
       <Pressable style={styles.btn} onPress={save}><Text style={styles.btnText}>Save</Text></Pressable>
+      <Pressable style={[styles.btn, { backgroundColor: '#2a3250' }]} onPress={genKeys}><Text style={styles.btnText}>Generate Keys</Text></Pressable>
+      {pubKey ? <Text style={{ color: '#9aa3b2', marginTop: 8 }} numberOfLines={1}>Public key set</Text> : null}
     </SafeAreaView>
   );
 }
