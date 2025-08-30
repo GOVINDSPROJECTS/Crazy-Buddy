@@ -26,4 +26,10 @@ async function notifyUser(userId, notification, data = {}) {
   return sendFCM(tokens, notification, data);
 }
 
-module.exports = { notifyUser, sendFCM };
+async function notifyUsers(userIds = [], notification, data = {}) {
+  const devices = await DeviceToken.find({ user: { $in: userIds }, enabled: true }).select('token');
+  const tokens = devices.map(d => d.token);
+  return sendFCM(tokens, notification, data);
+}
+
+module.exports = { notifyUser, notifyUsers, sendFCM };
