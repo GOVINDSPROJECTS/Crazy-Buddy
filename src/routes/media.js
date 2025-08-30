@@ -6,6 +6,22 @@ const { authRequired } = require('../middleware/auth');
 
 const router = express.Router();
 
+router.post('/upload-b64', authRequired, async (req, res) => {
+  try {
+    const { dataB64, filename, contentType } = req.body || {};
+    if (!dataB64 || !filename) return res.status(400).json({ error: 'invalid_input' });
+    const dir = path.join(__dirname, '..', '..', 'uploads');
+    fs.mkdirSync(dir, { recursive: true });
+    const safe = `${Date.now()}_${Math.random().toString(36).slice(2)}_${filename.replace(/[^a-zA-Z0-9_.-]/g,'')}`;
+    const filePath = path.join(dir, safe);
+    fs.writeFileSync(filePath, Buffer.from(dataB64, 'base64'));
+    const url = `/uploads/${safe}`;
+    res.json({ url, contentType });
+  } catch (e) {
+    res.status(500).json({ error: 'upload_failed' });
+  }
+});
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     const dir = path.join(__dirname, '..', '..', 'uploads');
