@@ -29,6 +29,19 @@ function createSocket(server) {
     const userId = socket.user.id;
     socket.join(`u:${userId}`);
 
+    socket.on('group:join', async ({ groupId }) => {
+      try {
+        const { Group } = require('../models/Group');
+        const g = await Group.findById(groupId).select('members');
+        if (!g || !g.members.map(String).includes(String(userId))) return;
+        socket.join(`g:${groupId}`);
+      } catch {}
+    });
+
+    socket.on('group:leave', async ({ groupId }) => {
+      try { socket.leave(`g:${groupId}`); } catch {}
+    });
+
     socket.on('dm:send', async (payload) => {
       const { toUserId, ciphertext, nonce, contentType = 'text', mediaUrl, mediaNonce } = payload || {};
       if (!toUserId || !ciphertext || !nonce) return;
