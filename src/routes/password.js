@@ -12,7 +12,7 @@ const router = express.Router();
 const emailSchema = z.object({ email: z.string().email() });
 const resetSchema = z.object({ token: z.string().min(20), password: z.string().min(8).max(128) });
 
-router.post('/forgot', async (req, res) => {
+router.post('/forgot', forgotLimiter, async (req, res) => {
   const parsed = emailSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
   const user = await User.findOne({ email: parsed.data.email });
