@@ -8,6 +8,9 @@ import { SafeAreaView, Text, TextInput, View, Pressable, StyleSheet, Alert } fro
 import ChatsListScreen from './screens/ChatsListScreen';
 import ChatRoomScreen from './screens/ChatRoomScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import GroupsListScreen from './screens/GroupsListScreen';
+import CreateGroupScreen from './screens/CreateGroupScreen';
+import GroupRoomScreen from './screens/GroupRoomScreen';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
