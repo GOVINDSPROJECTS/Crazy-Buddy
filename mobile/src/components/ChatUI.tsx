@@ -13,9 +13,12 @@ export function MessageBubble({ text, mine, createdAt }: { text: string; mine: b
   );
 }
 
-export function MessageInput({ value, onChangeText, onSend, disabled }: { value: string; onChangeText: (t: string)=>void; onSend: ()=>void; disabled?: boolean }) {
+export function MessageInput({ value, onChangeText, onSend, onAttach, disabled }: { value: string; onChangeText: (t: string)=>void; onSend: ()=>void; onAttach?: ()=>void; disabled?: boolean }) {
   return (
     <View style={styles.inputRow}>
+      <Pressable style={styles.attach} onPress={onAttach}>
+        <Text style={{ color: '#e6e9f2' }}>＋</Text>
+      </Pressable>
       <TextInput style={styles.input} placeholder="Message" placeholderTextColor="#889" value={value} onChangeText={onChangeText} />
       <Pressable style={styles.send} onPress={onSend} disabled={disabled}>
         <Text style={{ color: '#fff', fontWeight: '700' }}>Send</Text>
