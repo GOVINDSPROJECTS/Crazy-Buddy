@@ -11,24 +11,18 @@
       .viewport-center { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
       .status-card { background: var(--card); border-radius: 16px; padding: 28px; max-width: 760px; width: 100%; box-shadow: 0 6px 24px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); }
       .title { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
-      .log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.04); padding: 12px; border-radius: 12px; max-height: 340px; overflow: auto; }
-      .btn-row { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
-      .btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
-      .btn.secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+      .log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.04); padding: 12px; border-radius: 12px; max-height: 380px; overflow: auto; }
       .small { color: var(--muted); font-size: 12px; margin-top: 8px; }
+      .ok { color: #7ee787; }
+      .err { color: #ff6b6b; }
     </style>
   </head>
   <body>
     <div class="viewport-center">
       <div class="status-card">
         <h1 class="title">Auth API Test</h1>
-        <div class="btn-row">
-          <button id="btn-register" class="btn">Test Register</button>
-          <button id="btn-login" class="btn secondary">Test Login</button>
-          <button id="btn-health" class="btn secondary">Check Health</button>
-        </div>
         <div id="output" class="log"></div>
-        <div class="small">This page runs client-side requests to /api/auth/register and /api/auth/login on the same origin.</div>
+        <div class="small">This page auto-tests /api/auth/register and /api/auth/login on load.</div>
       </div>
     </div>
     <script>
@@ -37,8 +31,11 @@
       const password = 'Passw0rd123!';
       const name = 'Test User';
 
-      function log(line) {
-        out.textContent += `${line}\n`;
+      function log(line, cls) {
+        const p = document.createElement('div');
+        if (cls) p.className = cls;
+        p.textContent = line;
+        out.appendChild(p);
         out.scrollTop = out.scrollHeight;
       }
 
@@ -48,22 +45,32 @@
         try { return { status: res.status, json: JSON.parse(text) }; } catch { return { status: res.status, json: text }; }
       }
 
-      document.getElementById('btn-register').onclick = async () => {
-        log(`POST /api/auth/register { email: ${email} }`);
-        const r = await req('POST', '/api/auth/register', { email, name, password });
-        log(JSON.stringify(r, null, 2));
-      };
+      async function run() {
+        log('Checking health...');
+        const h = await req('GET', '/api/health');
+        log(`Health: ${JSON.stringify(h)}`, h.status === 200 ? 'ok' : 'err');
 
-      document.getElementById('btn-login').onclick = async () => {
-        log(`POST /api/auth/login { email: ${email} }`);
-        const r = await req('POST', '/api/auth/login', { email, password });
-        log(JSON.stringify(r, null, 2));
-      };
+        log(`Registering ${email} ...`);
+        let r = await req('POST', '/api/auth/register', { email, name, password });
+        if (r.status === 201) {
+          log('Register OK', 'ok');
+        } else if (r.status === 409) {
+          log('Email already in use, proceeding to login', 'ok');
+        } else {
+          log(`Register failed: ${JSON.stringify(r)}`, 'err');
+        }
 
-      document.getElementById('btn-health').onclick = async () => {
-        const r = await req('GET', '/api/health');
-        log(JSON.stringify(r, null, 2));
-      };
+        log(`Logging in ${email} ...`);
+        const l = await req('POST', '/api/auth/login', { email, password });
+        if (l.status === 200 && l.json.token) {
+          const tokenPreview = l.json.token.slice(0, 24);
+          log(`Login OK. token: ${tokenPreview}...`, 'ok');
+        } else {
+          log(`Login failed: ${JSON.stringify(l)}`, 'err');
+        }
+      }
+
+      run();
     </script>
   </body>
 </html>
