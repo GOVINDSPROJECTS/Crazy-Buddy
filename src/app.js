@@ -35,6 +35,7 @@ app.use('/api/groups', require('./routes/groups'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/media', require('./routes/media'));
 app.use('/api/messages', require('./routes/messages'));
+app.use('/api/devices', require('./routes/devices'));
 app.use('/api/selftest', selftestRoutes);
 
 if (SENTRY_DSN) {

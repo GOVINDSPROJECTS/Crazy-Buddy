@@ -36,6 +36,7 @@ function createSocket(server) {
       const msg = await Message.create({ chatType: 'dm', chatId, sender: userId, contentType, ciphertext, nonce, mediaUrl });
       io.to(`u:${toUserId}`).emit('dm:recv', { id: msg._id, chatId, from: userId, ciphertext, nonce, contentType, mediaUrl, createdAt: msg.createdAt });
       io.to(`u:${userId}`).emit('dm:sent', { id: msg._id, chatId, to: toUserId, createdAt: msg.createdAt });
+      try { const { notifyUser } = require('../utils/push'); notifyUser(toUserId, { title: 'New message', body: 'You have a new message' }, { chatId, from: String(userId) }); } catch (e) {}
     });
   });
 

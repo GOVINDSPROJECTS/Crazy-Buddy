@@ -3,6 +3,7 @@ const { z } = require('zod');
 const { authRequired } = require('../middleware/auth');
 const { Message } = require('../models/Message');
 const { dmConversationId, getIO } = require('../realtime/socket');
+const { notifyUser } = require('../utils/push');
 
 const router = express.Router();
 
@@ -27,6 +28,7 @@ router.post('/dm', authRequired, async (req, res) => {
   if (io) {
     io.to(`u:${peerId}`).emit('dm:recv', { id: msg._id, chatId, from: req.user.id, ciphertext, nonce, contentType, mediaUrl, createdAt: msg.createdAt });
   }
+  notifyUser(peerId, { title: 'New message', body: 'You have a new message' }, { chatId, from: String(req.user.id) }).catch(() => {});
   res.status(201).json({ id: msg._id, chatId, createdAt: msg.createdAt });
 });
 
