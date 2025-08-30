@@ -22,11 +22,14 @@ export default function GroupRoomScreen({ route }: any) {
     const g = await getGroup(groupId);
     const myEnv = g.group.keyEnvelopes?.find((e: any) => String(e.user) === String(user.id));
     if (myEnv && id?.sec) {
-      const plain = decryptFrom(g.group.creator === user.id ? g.group.publicKey : g.group.keyEnvelopes.find((e:any)=>String(e.user)===String(user.id))?.userPublicKey || '', id.sec, myEnv.encKey, myEnv.encKey.slice(0, 32));
-      // Fallback: since we don't store nonce for envelope, assume encKey is sealed with nonce embedded elsewhere; skip and rely on creator's public key path if needed.
+      // Need creator's public key to decrypt our envelope
+      const { getUserById } = await import('../api/usersById');
+      const creator = await getUserById(g.group.creator);
+      if (creator.user.publicKey) {
+        const plain = decryptFrom(creator.user.publicKey, id.sec, myEnv.encKey, myEnv.encKeyNonce);
+        if (plain) setGroupKey(plain);
+      }
     }
-    // Simplified: envelopes were created with encryptFor(pub, mySec, groupKey) which returns {ciphertext, nonce} but we only stored ciphertext.
-    // To avoid breaking, we keep groupKey in creator's local device for now.
   })(); }, [groupId]);
 
   useEffect(() => { (async () => {
