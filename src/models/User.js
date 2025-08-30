@@ -4,7 +4,10 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema(
   {
     email: { type: String, unique: true, required: true, index: true, lowercase: true, trim: true },
+    username: { type: String, unique: true, sparse: true, index: true, lowercase: true, trim: true },
     name: { type: String, required: true, trim: true },
+    avatarUrl: { type: String },
+    publicKey: { type: String },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['user', 'admin'], default: 'user', index: true }
   },

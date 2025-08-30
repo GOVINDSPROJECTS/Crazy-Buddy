@@ -30,6 +30,9 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/password', require('./routes/password'));
+app.use('/api/profile', require('./routes/profile'));
+app.use('/api/groups', require('./routes/groups'));
+app.use('/api/media', require('./routes/media'));
 app.use('/api/selftest', selftestRoutes);
 
 if (SENTRY_DSN) {
