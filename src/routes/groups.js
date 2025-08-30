@@ -5,6 +5,11 @@ const { Group } = require('../models/Group');
 
 const router = express.Router();
 
+router.get('/', authRequired, async (req, res) => {
+  const groups = await Group.find({ members: req.user.id }).select('_id name creator members');
+  res.json({ items: groups });
+});
+
 router.post('/', authRequired, async (req, res) => {
   const schema = z.object({ name: z.string().min(1), members: z.array(z.string()).min(1), keyEnvelopes: z.array(z.object({ user: z.string(), encKey: z.string().min(10) })) });
   const parsed = schema.safeParse(req.body);
