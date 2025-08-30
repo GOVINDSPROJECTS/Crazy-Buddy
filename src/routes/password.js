@@ -5,6 +5,7 @@ const { PasswordResetToken } = require('../models/PasswordResetToken');
 const { hashToken, randomId } = require('../utils/jwt');
 const { sendMail } = require('../utils/email');
 const { APP_BASE_URL } = require('../config/env');
+const { forgotLimiter } = require('../middleware/ratelimit');
 
 const router = express.Router();
 
