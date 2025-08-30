@@ -52,15 +52,33 @@ export default function ChatRoomScreen({ route }: any) {
     <SafeAreaView style={styles.container}>
       <FlatList ref={listRef} contentContainerStyle={{ padding: 12 }} data={items} keyExtractor={(i)=>i.id}
         renderItem={({ item }) => {
+          if (item.contentType === 'image' && item.mediaUrl && item.nonce) {
+            if (peerPub && mySec && item.from === peer.id) {
+              return (
+                <View style={{ marginVertical: 6, alignItems: item.from === 'me' ? 'flex-end' : 'flex-start', paddingHorizontal: 12 }}>
+                  <EncryptedImage url={item.mediaUrl} nonce={item.nonce} peerPub={peerPub} mySec={mySec} />
+                </View>
+              );
+            }
+          }
           let text = item.ciphertext;
           if (peerPub && mySec && item.from === peer.id) {
             const dec = decryptFrom(peerPub, mySec, item.ciphertext, item.nonce);
             if (dec) text = dec;
           }
-          // for 'me' messages, we already have plaintext in state only before refresh; after reload we will decrypt via peer's key as well
           return <MessageBubble text={text} mine={item.from === 'me'} createdAt={item.createdAt} />;
         }} />
-      <MessageInput value={input} onChangeText={setInput} onSend={onSend} />
+      <MessageInput value={input} onChangeText={setInput} onSend={onSend} onAttach={async () => {
+        if (!peerPub || !mySec) return;
+        const res = await ImagePicker.launchImageLibrary({ mediaType: 'photo', quality: 0.8, includeBase64: true, selectionLimit: 1 });
+        const asset = res.assets?.[0];
+        if (!asset?.base64) return;
+        const { ciphertext, nonce } = encryptFor(peerPub, mySec, asset.base64);
+        const up = await api.post('/api/media/upload-b64', { dataB64: ciphertext, filename: asset.fileName || 'photo.jpg', contentType: asset.type || 'image/jpeg' });
+        const ack = await sendDm({ peerId: peer.id, ciphertext: 'media', nonce, contentType: 'image', mediaUrl: up.data.url });
+        setItems((prev) => [...prev, { id: ack.id, chatId: ack.chatId, from: 'me', ciphertext: 'media', nonce, createdAt: ack.createdAt, contentType: 'image', mediaUrl: up.data.url } as any]);
+        sendDmSocket({ toUserId: peer.id, ciphertext: 'media', nonce, contentType: 'image', mediaUrl: up.data.url }).catch(()=>{});
+      }} />
     </SafeAreaView>
   );
 }
