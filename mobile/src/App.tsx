@@ -103,6 +103,8 @@ export default function App() {
         ) : null}
         <Stack.Screen name="Main" component={TabsRoot} />
         <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ headerShown: true, headerStyle: { backgroundColor: '#0b1020' }, headerTintColor: '#e6e9f2', title: 'Chat' }} />
+        <Stack.Screen name="CreateGroup" component={CreateGroupScreen} options={{ headerShown: true, headerStyle: { backgroundColor: '#0b1020' }, headerTintColor: '#e6e9f2', title: 'New Group' }} />
+        <Stack.Screen name="GroupRoom" component={GroupRoomScreen} options={{ headerShown: true, headerStyle: { backgroundColor: '#0b1020' }, headerTintColor: '#e6e9f2', title: 'Group' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
