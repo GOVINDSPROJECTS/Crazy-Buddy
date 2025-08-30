@@ -83,6 +83,7 @@ function TabsRoot() {
   return (
     <Tabs.Navigator screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: '#0b1020', borderTopColor: 'rgba(255,255,255,0.06)' }, tabBarActiveTintColor: '#e6e9f2' }}>
       <Tabs.Screen name="Chats" component={ChatsListScreen} />
+      <Tabs.Screen name="Groups" component={GroupsListScreen} />
       <Tabs.Screen name="Profile" component={ProfileScreen} />
     </Tabs.Navigator>
   );
