@@ -8,7 +8,8 @@ const groupSchema = new mongoose.Schema(
     keyEnvelopes: [
       {
         user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-        encKey: { type: String, required: true }
+        encKey: { type: String, required: true },
+        encKeyNonce: { type: String, required: true }
       }
     ]
   },
