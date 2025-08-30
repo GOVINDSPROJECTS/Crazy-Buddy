@@ -17,7 +17,7 @@ export function MessageInput({ value, onChangeText, onSend, onAttach, disabled }
   return (
     <View style={styles.inputRow}>
       <Pressable style={styles.attach} onPress={onAttach}>
-        <Text style={{ color: '#e6e9f2' }}>＋</Text>
+        <Text style={{ color: '#e6e9f2' }}>��</Text>
       </Pressable>
       <TextInput style={styles.input} placeholder="Message" placeholderTextColor="#889" value={value} onChangeText={onChangeText} />
       <Pressable style={styles.send} onPress={onSend} disabled={disabled}>
@@ -37,6 +37,7 @@ const styles = StyleSheet.create({
   text: { color: '#e6e9f2' },
   time: { color: '#c6cbd6', fontSize: 10, marginTop: 4, textAlign: 'right' },
   inputRow: { flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  attach: { width: 36, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, backgroundColor: '#131a2b', color: '#e6e9f2', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   send: { backgroundColor: '#4f8cff', borderRadius: 12, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' }
 });
