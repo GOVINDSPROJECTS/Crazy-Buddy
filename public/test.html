@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Test</title>
+    <style>
+      :root { --bg: #0b1020; --card: #131a2b; --text: #e6e9f2; --muted: #9aa3b2; --accent: #4f8cff; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+      .viewport-center { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+      .status-card { background: var(--card); border-radius: 16px; padding: 28px; max-width: 760px; width: 100%; box-shadow: 0 6px 24px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); }
+      .title { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+      .log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.04); padding: 12px; border-radius: 12px; max-height: 340px; overflow: auto; }
+      .btn-row { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+      .btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+      .btn.secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+      .small { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="viewport-center">
+      <div class="status-card">
+        <h1 class="title">Auth API Test</h1>
+        <div class="btn-row">
+          <button id="btn-register" class="btn">Test Register</button>
+          <button id="btn-login" class="btn secondary">Test Login</button>
+          <button id="btn-health" class="btn secondary">Check Health</button>
+        </div>
+        <div id="output" class="log"></div>
+        <div class="small">This page runs client-side requests to /api/auth/register and /api/auth/login on the same origin.</div>
+      </div>
+    </div>
+    <script>
+      const out = document.getElementById('output');
+      const email = `tester_${Date.now()}@example.com`;
+      const password = 'Passw0rd123!';
+      const name = 'Test User';
+
+      function log(line) {
+        out.textContent += `${line}\n`;
+        out.scrollTop = out.scrollHeight;
+      }
+
+      async function req(method, url, body) {
+        const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const text = await res.text();
+        try { return { status: res.status, json: JSON.parse(text) }; } catch { return { status: res.status, json: text }; }
+      }
+
+      document.getElementById('btn-register').onclick = async () => {
+        log(`POST /api/auth/register { email: ${email} }`);
+        const r = await req('POST', '/api/auth/register', { email, name, password });
+        log(JSON.stringify(r, null, 2));
+      };
+
+      document.getElementById('btn-login').onclick = async () => {
+        log(`POST /api/auth/login { email: ${email} }`);
+        const r = await req('POST', '/api/auth/login', { email, password });
+        log(JSON.stringify(r, null, 2));
+      };
+
+      document.getElementById('btn-health').onclick = async () => {
+        const r = await req('GET', '/api/health');
+        log(JSON.stringify(r, null, 2));
+      };
+    </script>
+  </body>
+</html>
