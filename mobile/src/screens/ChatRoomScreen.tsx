@@ -48,9 +48,15 @@ export default function ChatRoomScreen({ route }: any) {
   return (
     <SafeAreaView style={styles.container}>
       <FlatList ref={listRef} contentContainerStyle={{ padding: 12 }} data={items} keyExtractor={(i)=>i.id}
-        renderItem={({ item }) => (
-          <MessageBubble text={item.ciphertext} mine={item.from === 'me'} createdAt={item.createdAt} />
-        )} />
+        renderItem={({ item }) => {
+          let text = item.ciphertext;
+          if (peerPub && mySec && item.from === peer.id) {
+            const dec = decryptFrom(peerPub, mySec, item.ciphertext, item.nonce);
+            if (dec) text = dec;
+          }
+          // for 'me' messages, we already have plaintext in state only before refresh; after reload we will decrypt via peer's key as well
+          return <MessageBubble text={text} mine={item.from === 'me'} createdAt={item.createdAt} />;
+        }} />
       <MessageInput value={input} onChangeText={setInput} onSend={onSend} />
     </SafeAreaView>
   );
