@@ -27,8 +27,8 @@ export default function CreateGroupScreen({ navigation }: any) {
       for (const u of selected) {
         const user = await getUserById(u.id);
         if (!user.user.publicKey) { Alert.alert('Missing key', `${u.name} has no public key yet.`); return; }
-        const { ciphertext } = encryptFor(user.user.publicKey, id.sec, groupKey);
-        envelopes.push({ user: u.id, encKey: ciphertext });
+        const { ciphertext, nonce } = encryptFor(user.user.publicKey, id.sec, groupKey);
+        envelopes.push({ user: u.id, encKey: ciphertext, encKeyNonce: nonce });
       }
       const res = await createGroup({ name, members: selected.map((s)=>s.id), keyEnvelopes: envelopes });
       navigation.replace('GroupRoom', { groupId: res.group._id, name: res.group.name });
